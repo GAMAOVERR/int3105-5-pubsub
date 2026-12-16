@@ -57,7 +57,7 @@ Mở 4 terminal:
 - Terminal 3: `.\.venv\Scripts\python.exe thoi_khoa_bieu.py --reset`
 - Terminal 4: `.\.venv\Scripts\python.exe dang_ky.py --sv SV001 --mon INT1434 --tin-chi 3`
 
-Cả 3 chương trình đều nhận được thông báo.
+- Cả 3 chương trình đều nhận được thông báo.
 Vì `dang_ky.py` gửi thông báo lên `dang_ky_mon`, 
 còn mỗi chương trình (`Email`, `Học phí`, `Thời khóa biểu`) 
 khai báo một **queue riêng** (`q_email`, `q_hoc_phi`, `q_thoi_khoa_bieu`)
@@ -77,7 +77,7 @@ Dừng 3 consumer ở Câu 1 (`Ctrl+C`), sau đó khởi động lại cả 3 v�
   ```powershell
   .\.venv\Scripts\python.exe dang_ky.py --batch 3 --sv SV001
   ```
-Mỗi thông báo chỉ được 1 trong 3 chương trình nhận, 2 chương trình còn lại bị mất thông báo đó. Nguyên nhân là trong RabbitMQ, nhiều consumer cùng lắng nghe một queue sẽ trở thành mô hình **Work Queue / Competing Consumers**: mỗi message trong queue chỉ được giao cho đúng 1 consumer xử lý rồi xóa khỏi queue sau khi ack.
+- Mỗi thông báo chỉ được 1 trong 3 chương trình nhận, 2 chương trình còn lại bị mất thông báo đó. Nguyên nhân là trong RabbitMQ, nhiều consumer cùng lắng nghe một queue sẽ trở thành mô hình **Work Queue / Competing Consumers**: mỗi message trong queue chỉ được giao cho đúng 1 consumer xử lý rồi xóa khỏi queue sau khi ack.
 ![img.png](media/q2_1.png)
 ![img.png](media/q2_2.png)
 ![img.png](media/q2_3.png)
@@ -103,7 +103,7 @@ Mỗi thông báo chỉ được 1 trong 3 chương trình nhận, 2 chương tr
    ```
 4. Bật lại `.\.venv\Scripts\python.exe hoc_phi.py` → `hoc_phi.py` nhận và cộng tiền đủ cả 5 môn.
 
-Nếu dùng queue tạm (`exclusive`/`auto-delete`), khi tắt `Học phí` thì queue biến mất nên sẽ mất cả 5 thông báo. 
+- Nếu dùng queue tạm (`exclusive`/`auto-delete`), khi tắt `Học phí` thì queue biến mất nên sẽ mất cả 5 thông báo. 
 Để không mất khi tắt chương trình (hoặc khi RabbitMQ khởi động lại), cần kết hợp 3 cơ chế đã cài đặt mặc định: 
 (1) Queue có tên cố định và bền vững (`durable=True`) đã bind sẵn với exchange, 
 (2) Message đánh dấu `persistent` (`delivery_mode=2`), 
@@ -118,10 +118,8 @@ Giữ nguyên `dang_ky.py`, mở thêm Terminal 5 chạy:
 ```powershell
 .\.venv\Scripts\python.exe thong_ke.py --reset
 ```
-Sau đó từ `dang_ky.py` gửi thêm 1–2 đăng ký mới (ví dụ `--sv SV003 --mon INT1434 --tin-chi 3`). 
-Cả các chương trình cũ lẫn `thong_ke.py` đều tự động nhận được.
-
-Không cần sửa `dang_ky.py`. Nhờ mô hình Pub/Sub, producer chỉ biết gửi thông báo lên exchange `dang_ky_mon` mà không phụ thuộc danh sách người nhận; chương trình `thong_ke.py` chỉ cần tự tạo queue riêng (`q_thong_ke`) và bind vào exchange đó.
+- Sau đó từ `dang_ky.py` gửi thêm 1–2 đăng ký mới (ví dụ `--sv SV003 --mon INT1434 --tin-chi 3`). 
+Cả các chương trình cũ lẫn `thong_ke.py` đều tự động nhận được.  Nhờ mô hình Pub/Sub, producer chỉ biết gửi thông báo lên exchange `dang_ky_mon` mà không phụ thuộc danh sách người nhận; chương trình `thong_ke.py` chỉ cần tự tạo queue riêng (`q_thong_ke`) và bind vào exchange đó.
 ![img.png](media/q4_1.png)
 ---
 
@@ -142,8 +140,7 @@ Không cần sửa `dang_ky.py`. Nhờ mô hình Pub/Sub, producer chỉ biết 
    .\.venv\Scripts\python.exe dang_ky.py --resend-last
    ```
    → **Kết quả:** Lần 2 in `[BỎ QUA TRÙNG]` và giữ nguyên tổng tiền 1,500,000 VNĐ.
-
-Nếu consumer không kiểm tra trùng lặp, khi cùng một thông báo bị gửi 2 lần (hoặc giao lại ở mức *at-least-once*), 
+- Nếu consumer không kiểm tra trùng lặp, khi cùng một thông báo bị gửi 2 lần (hoặc giao lại ở mức *at-least-once*), 
 **học phí sẽ bị cộng 2 lần**. Cách sửa là làm consumer có tính idempotent: gắn cho mỗi thông báo một `ma_thong_bao` 
 duy nhất, lưu các `ma_thong_bao` đã xử lý (trong `data/hoc_phi_state.json`), 
 và bỏ qua** nếu `ma_thong_bao` đã tồn tại trước khi cộng tiền.
